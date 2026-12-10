@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>The Legend of Zelda: Adventures Above</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Cinzel:wght@700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div id="game-wrap">
+    <canvas id="game"></canvas>
+    <button id="pause-btn" class="hud-icon-btn hidden" type="button" aria-label="Pause Game" title="Pause">
+      <svg class="px-ico lg" viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="3" y="2" width="4" height="12" fill="#ffe57f"/><rect x="9" y="2" width="4" height="12" fill="#ffe57f"/></svg>
+    </button>
+    <button id="inventory-btn" class="hud-icon-btn hidden" type="button" aria-label="Open Inventory" title="Inventory">
+      <svg class="px-ico lg" viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="3" y="4" width="10" height="10" fill="#c98b44" stroke="#1b0f03" stroke-width="1.5"/><rect x="5" y="2" width="6" height="3" fill="#8c5722" stroke="#1b0f03" stroke-width="1"/><rect x="3" y="7" width="10" height="2" fill="#6b3e14"/><rect x="7" y="7" width="2" height="3" fill="#ffe57f"/></svg>
+    </button>
+    <button id="dev-warp-btn" type="button" title="Developer Stage Warp">DEV</button>
+    <div id="dev-warp-panel" class="hidden">
+      <div class="dev-warp-title">SPAWN AT STAGE</div>
+      <button class="dev-stage-btn" data-stage="0" type="button">1. Kokiri Forest (0)</button>
+      <button class="dev-stage-btn" data-stage="1" type="button">2. Lost Woods (25)</button>
+      <button class="dev-stage-btn" data-stage="2" type="button">3. Forest Temple (65)</button>
+      <button class="dev-stage-btn" data-stage="3" type="button">4. Gohma Boss (90)</button>
+    </div>
+
+    <!-- Ocarina of Time Slideshow Starting Screen -->
+    <div id="start-screen" role="button" tabindex="0" aria-label="Tap to Start">
+      <canvas id="title-bg-canvas" class="title-bg-canvas" width="360" height="640"></canvas>
+      <div class="start-vignette">
+        <div id="tap-start-badge" class="tap-start-badge awaiting-first-tap" role="img" aria-label="TAP ANYWHERE">
+          <svg class="zelda-tap-svg" viewBox="0 0 280 34" shape-rendering="crispEdges" xmlns="http://www.w3.org/2000/svg">
+            <polygon points="10,12 16,22 4,22" fill="#ffe57f" stroke="#1b0f03" stroke-width="2"/>
+            <text x="140" y="23" text-anchor="middle"
+              font-family="'Press Start 2P', monospace"
+              font-size="14" fill="#1b0f03" stroke="#1b0f03" stroke-width="5">TAP ANYWHERE</text>
+            <text x="140" y="22" text-anchor="middle"
+              font-family="'Press Start 2P', monospace"
+              font-size="14" fill="#ffe57f">TAP ANYWHERE</text>
+            <polygon points="270,12 276,22 264,22" fill="#ffe57f" stroke="#1b0f03" stroke-width="2"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Airy Flight-Themed Pixel-Art Sky Backdrop -->
+    <canvas id="sky-ui-bg" class="hidden" width="360" height="640"></canvas>
+
+    <!-- 3-Slot Zelda Select File Screen -->
+    <div id="file-select-screen" class="hidden" aria-label="Select File">
+      <div class="fs-header-banner">
+        <div class="fs-header-title">Select File</div>
+      </div>
+      <div id="fs-slots-list" class="fs-slots-list"></div>
+    </div>
+
+    <!-- Name Your File Screen (5122.png style) -->
+    <div id="name-entry-screen" class="zelda-ds-screen hidden" aria-label="Name Your File">
+      <div class="fs-header-banner" style="margin-bottom: 10px;">
+        <div class="fs-header-title">Name Your File</div>
+      </div>
+      <div id="ne-name-bar" class="ne-name-bar"></div>
+      <div class="ne-tabs-row">
+        <button id="ne-tab-alpha" class="ne-tab-btn active" type="button">A/1</button>
+        <button id="ne-tab-accent" class="ne-tab-btn" type="button">À</button>
+        <button id="ne-tab-sym" class="ne-tab-btn" type="button">@</button>
+        <button id="ne-tab-clear" class="ne-tab-btn" type="button">CLR</button>
+      </div>
+      <div id="ne-keyboard" class="ne-keyboard-board"></div>
+      <div class="ne-actions-row">
+        <button id="ne-cancel-btn" class="zds-banner-btn purple" type="button">Cancel</button>
+        <button id="ne-ok-btn" class="zds-banner-btn green" type="button">OK</button>
+      </div>
+    </div>
+
+    <!-- Pre-Existing File Detail Screen (5120.png style) -->
+    <div id="file-detail-screen" class="zelda-ds-screen hidden" aria-label="File Options">
+      <div class="fs-header-banner" style="margin-bottom: 8px;">
+        <div class="fs-header-title">Select File</div>
+      </div>
+      <div id="fd-slot-preview" style="width: 100%; max-width: 332px; padding-left: 12px;"></div>
+      <div class="zds-center-stack">
+        <button id="fd-start-btn" class="zds-banner-btn green" type="button">Start</button>
+        <div class="zds-detail-actions">
+          <button id="fd-copy-btn" class="zds-gold-btn" type="button"><svg class="px-ico" viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="2" y="2" width="7" height="9" fill="#ffffff" stroke="#2b180a" stroke-width="1.2"/><rect x="6" y="5" width="7" height="9" fill="#fff2c2" stroke="#2b180a" stroke-width="1.2"/><rect x="7" y="8" width="4" height="2" fill="#e65c1c"/></svg><span>Copy</span></button>
+          <button id="fd-erase-btn" class="zds-gold-btn" type="button"><svg class="px-ico" viewBox="0 0 16 16" shape-rendering="crispEdges"><polygon points="3,10 9,3 14,7 8,14 3,14" fill="#4f93e8" stroke="#182b47" stroke-width="1.2"/><rect x="3" y="10" width="5" height="4" fill="#e8eef7"/></svg><span>Erase</span></button>
+        </div>
+        <div id="fd-copy-picker" class="zds-copy-picker hidden">
+          <div>Copy this file to which slot?</div>
+          <div id="fd-copy-targets" class="zds-copy-targets"></div>
+        </div>
+      </div>
+      <div class="zds-bottom-bar">
+        <button id="fd-back-btn" class="zds-back-btn" type="button" aria-label="Back"><svg class="px-ico lg" viewBox="0 0 16 16" shape-rendering="crispEdges"><polygon points="2,6 7,2 7,5 13,5 13,12 10,12 10,8 7,8 7,11" fill="#e04f16" stroke="#2b180a" stroke-width="1.2"/></svg></button>
+      </div>
+    </div>
+
+    <!-- Mode Select Screen (5121.png style) -->
+    <div id="mode-select-screen" class="zelda-ds-screen hidden" aria-label="Select Mode">
+      <div id="ms-slot-preview" style="width: 100%; max-width: 332px; padding-left: 12px;"></div>
+      <div class="zds-center-stack">
+        <div class="mode-btn-wrap">
+          <img class="mode-weapon-icon" src="assets/images/img_0001.png" alt="" style="image-rendering: pixelated;" />
+          <button id="ms-adventure-btn" class="zds-banner-btn green" type="button">Adventure</button>
+        </div>
+        <div class="mode-btn-wrap">
+          <img class="mode-weapon-icon" src="assets/images/img_0002.png" alt="" style="image-rendering: pixelated;" />
+          <button id="ms-infinite-btn" class="zds-banner-btn purple" type="button">Infinite Journey</button>
+        </div>
+        <div id="ms-soon-toast" class="mode-soon-toast hidden">Infinite Journey — Coming Soon!</div>
+      </div>
+      <div class="zds-bottom-bar">
+        <button id="ms-back-btn" class="zds-back-btn" type="button" aria-label="Back"><svg class="px-ico lg" viewBox="0 0 16 16" shape-rendering="crispEdges"><polygon points="2,6 7,2 7,5 13,5 13,12 10,12 10,8 7,8 7,11" fill="#e04f16" stroke="#2b180a" stroke-width="1.2"/></svg></button>
+        <button id="ms-shop-btn" class="zds-bottom-teal" type="button"><svg class="px-ico" viewBox="0 0 16 16" shape-rendering="crispEdges"><polygon points="8,0 13,4 13,12 8,16 3,12 3,4" fill="#082411"/><polygon points="8,1 12,4 12,12 8,15 4,12 4,4" fill="#1cd44d"/><polygon points="8,1 12,4 8,4 5,6 4,4" fill="#92ffb0"/><rect x="5" y="3" width="2" height="2" fill="#d6ffe2"/><polygon points="10,4 12,4 12,12 8,15 8,12 10,10" fill="#0d8a2d"/><polygon points="8,4 10,5 10,11 8,12 6,11 6,5" fill="#2be85d"/><rect x="7" y="5" width="1" height="4" fill="#92ffb0"/></svg><span>Shop</span></button>
+        <button id="ms-options-btn" class="zds-bottom-brown" type="button"><svg class="px-ico" viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="6" y="1" width="4" height="14" fill="#dce8f2"/><rect x="1" y="6" width="14" height="4" fill="#dce8f2"/><rect x="3" y="3" width="10" height="10" fill="#a6bdd4" stroke="#0e1e30" stroke-width="1.2"/><rect x="6" y="6" width="4" height="4" fill="#173452"/></svg><span>Options</span></button>
+      </div>
+    </div>
+
+    <div id="white-fade-overlay"></div>
+    <div id="black-fade-overlay"></div>
+
+    <!-- World Map Selection Screen (Hyrule & Termina) -->
+    <div id="world-map-screen" class="hidden" aria-label="World Map">
+      <div class="wm-top-bar">
+        <div id="wm-world-title" class="wm-world-title">HYRULE</div>
+        <button id="wm-switch-btn" class="wm-switch-btn hidden" type="button" title="Switch World Map">
+          <svg class="px-ico" viewBox="0 0 16 16" shape-rendering="crispEdges" style="width:16px;height:16px;">
+            <rect x="1" y="2" width="14" height="12" fill="#2b180a"/>
+            <polygon points="2,3 6,4 6,13 2,12" fill="#f3df9e"/>
+            <polygon points="6,4 10,3 10,12 6,13" fill="#d9be73"/>
+            <polygon points="10,3 14,4 14,13 10,12" fill="#f3df9e"/>
+            <rect x="3" y="5" width="2" height="3" fill="#52a846"/>
+            <rect x="7" y="6" width="2" height="4" fill="#4f94d4"/>
+            <rect x="11" y="5" width="2" height="2" fill="#c97938"/>
+            <rect x="4" y="9" width="2" height="1" fill="#9c6a33"/>
+          </svg>
+          <span id="wm-switch-label">TERMINA</span>
+        </button>
+      </div>
+
+      <div class="wm-map-frame">
+        <div id="wm-map-stage" class="wm-map-stage">
+          <img id="wm-map-img" class="wm-map-img" alt="World Map" />
+          <div id="wm-nodes-layer"></div>
+          <img id="wm-link-cursor" class="wm-link-cursor" alt="Selected Area" />
+          <div id="wm-unlock-toast" class="wm-unlock-toast hidden">NEW WORLD UNLOCKED: TERMINA!</div>
+        </div>
+      </div>
+
+      <div class="wm-info-plaque">
+        <div id="wm-area-name" class="wm-area-name">KOKIRI FOREST</div>
+        <div id="wm-area-hint" class="wm-area-hint">TAP AGAIN TO ENTER</div>
+      </div>
+
+      <div class="wm-bottom-bar">
+        <button id="wm-back-btn" class="zds-back-btn" type="button" aria-label="Back to Mode Select"><svg class="px-ico lg" viewBox="0 0 16 16" shape-rendering="crispEdges"><polygon points="2,6 7,2 7,5 13,5 13,12 10,12 10,8 7,8 7,11" fill="#e04f16" stroke="#2b180a" stroke-width="1.2"/></svg></button>
+        <div style="font-family:'Press Start 2P',monospace;font-size:8px;color:#fff6c8;text-shadow:1px 1px 0 #261407;">TAP TO SELECT • TAP AGAIN TO PLAY</div>
+      </div>
+    </div>
+
+    <!-- Main Menu Overlay -->
+    <div id="menu-overlay" class="overlay-layer hidden">
+      <div class="menu-buttons">
+        <div class="menu-wallet-row">
+          <span id="menu-wallet" class="wallet-pill">💎 0 BANKED</span>
+          <button id="btn-change-file" class="menu-file-btn" type="button"><svg class="px-ico" viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="2" y="3" width="5" height="2" fill="#ffe57f"/><rect x="2" y="5" width="12" height="8" fill="#d4af37" stroke="#261407" stroke-width="1.2"/><rect x="4" y="7" width="8" height="2" fill="#fff6c2"/></svg><span>FILE 1</span></button>
+        </div>
+        <button id="btn-play" class="pixel-btn primary" type="button"><svg class="px-ico" viewBox="0 0 16 16" shape-rendering="crispEdges"><polygon points="4,2 13,8 4,14" fill="#ffe57f" stroke="#0e2915" stroke-width="1.5"/></svg><span>PLAY</span></button>
+        <div class="menu-subrow">
+          <button id="btn-shop" class="pixel-btn secondary" type="button"><svg class="px-ico" viewBox="0 0 16 16" shape-rendering="crispEdges"><polygon points="8,0 13,4 13,12 8,16 3,12 3,4" fill="#082411"/><polygon points="8,1 12,4 12,12 8,15 4,12 4,4" fill="#1cd44d"/><polygon points="8,1 12,4 8,4 5,6 4,4" fill="#92ffb0"/><rect x="5" y="3" width="2" height="2" fill="#d6ffe2"/><polygon points="10,4 12,4 12,12 8,15 8,12 10,10" fill="#0d8a2d"/><polygon points="8,4 10,5 10,11 8,12 6,11 6,5" fill="#2be85d"/><rect x="7" y="5" width="1" height="4" fill="#92ffb0"/></svg><span>SHOP</span></button>
+          <button id="btn-settings" class="pixel-btn secondary" type="button"><svg class="px-ico" viewBox="0 0 16 16" shape-rendering="crispEdges"><rect x="6" y="1" width="4" height="14" fill="#dce8f2"/><rect x="1" y="6" width="14" height="4" fill="#dce8f2"/><rect x="3" y="3" width="10" height="10" fill="#a6bdd4" stroke="#0e1e30" stroke-width="1.2"/><rect x="6" y="6" width="4" height="4" fill="#173452"/></svg><span>OPTIONS</span></button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Game Over Overlay -->
+    <div id="gameover-overlay" class="overlay-layer hidden">
+      <div class="gameover-card">
+        <h2>GAME OVER</h2>
+        <div id="go-new-best" class="new-best-badge hidden">★ NEW HIGH SCORE! ★</div>
+        <div class="stats-grid">
+          <div class="stat-box"><span>SCORE</span><strong id="go-score">0</strong></div>
+          <div class="stat-box"><span>BEST</span><strong id="go-best">0</strong></div>
+          <div class="stat-box"><span>RUN RUPEES</span><strong id="go-rupees">0</strong></div>
+          <div class="stat-box"><span>BANKED</span><strong id="go-bank">0</strong></div>
+        </div>
+        <div class="menu-buttons">
+          <button id="btn-retry" class="pixel-btn primary" type="button"><svg class="px-ico" viewBox="0 0 16 16" shape-rendering="crispEdges"><path d="M4,4 H11 V2 L15,5.5 L11,9 V7 H5 V11 H11 V9 H13 V13 H3 V4 Z" fill="#ffe57f"/></svg><span>PLAY AGAIN</span></button>
+          <button id="btn-go-menu" class="pixel-btn secondary" type="button">MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Shop Modal (Horizontal Region Carousel) -->
+    <div id="shop-modal" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <div class="modal-header">
+          <span class="modal-title">SELECT REGION</span>
+          <span id="shop-wallet" class="wallet-pill"><svg class="px-ico" viewBox="0 0 16 16" shape-rendering="crispEdges"><polygon points="8,0 13,4 13,12 8,16 3,12 3,4" fill="#082411"/><polygon points="8,1 12,4 12,12 8,15 4,12 4,4" fill="#1cd44d"/><polygon points="8,1 12,4 8,4 5,6 4,4" fill="#92ffb0"/><rect x="5" y="3" width="2" height="2" fill="#d6ffe2"/><polygon points="10,4 12,4 12,12 8,15 8,12 10,10" fill="#0d8a2d"/><polygon points="8,4 10,5 10,11 8,12 6,11 6,5" fill="#2be85d"/><rect x="7" y="5" width="1" height="4" fill="#92ffb0"/></svg><span>0</span></span>
+        </div>
+        <div class="carousel-shell">
+          <button id="carousel-prev" class="carousel-arrow" type="button" aria-label="Previous Region">&lt;</button>
+          <div id="shop-items" class="level-carousel"></div>
+          <button id="carousel-next" class="carousel-arrow" type="button" aria-label="Next Region">&gt;</button>
+        </div>
+        <div id="carousel-dots" class="carousel-dots"></div>
+        <button id="btn-close-shop" class="pixel-btn secondary" style="width:100%" type="button">BACK TO MENU</button>
+      </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="modal-backdrop hidden">
+      <div class="modal-card">
+        <div class="modal-header">
+          <span class="modal-title">SETTINGS</span>
+        </div>
+        <div class="settings-list">
+          <div class="setting-row">
+            <div class="item-info">
+              <h4>Sound Effects</h4>
+              <p>Retro chiptune audio</p>
+            </div>
+            <button id="set-sound" class="mini-btn" type="button">ON</button>
+          </div>
+          <div class="setting-row">
+            <div class="item-info">
+              <h4>Screen Shake</h4>
+              <p>Camera shake on damage</p>
+            </div>
+            <button id="set-shake" class="mini-btn" type="button">ON</button>
+          </div>
+          <div class="setting-row">
+            <div class="item-info">
+              <h4>Difficulty</h4>
+              <p id="set-diff-desc">Balanced arcade physics</p>
+            </div>
+            <button id="set-diff" class="mini-btn" type="button">NORMAL</button>
+          </div>
+          <div class="setting-row">
+            <div class="item-info">
+              <h4>Reset Progress</h4>
+              <p>Clear best score &amp; shop</p>
+            </div>
+            <button id="set-reset" class="mini-btn off" type="button">RESET</button>
+          </div>
+        </div>
+        <button id="btn-close-settings" class="pixel-btn secondary" style="width:100%" type="button">BACK TO MENU</button>
+      </div>
+    </div>
+
+  <!-- Pause Modal -->
+  <div id="pause-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Game Paused">
+    <div class="modal-card">
+      <div class="modal-title">PAUSED</div>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:10px;">
+        <button id="btn-resume-game" class="btn-zelda btn-primary" type="button" style="width:100%;">RESUME</button>
+        <button id="btn-pause-inventory" class="btn-zelda" type="button" style="width:100%;">INVENTORY</button>
+        <button id="btn-pause-settings" class="btn-zelda" type="button" style="width:100%;">SETTINGS</button>
+        <button id="btn-pause-menu" class="btn-zelda btn-danger" type="button" style="width:100%;">MAIN MENU</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Expandable Inventory Modal -->
+  <div id="inventory-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Inventory">
+    <div class="modal-card">
+      <div class="modal-title">INVENTORY</div>
+      <div id="inv-tabs" class="inv-tabs">
+        <button class="inv-tab-btn active" data-cat="all" type="button">ALL</button>
+        <button class="inv-tab-btn" data-cat="equipment" type="button">EQUIP</button>
+        <button class="inv-tab-btn" data-cat="collectibles" type="button">ITEMS</button>
+        <button class="inv-tab-btn" data-cat="usables" type="button">USE</button>
+      </div>
+      <div id="inv-grid" class="inv-grid"></div>
+      <div id="inv-empty-note" class="inv-empty-note">Your satchel is empty. Room for equipment, collectibles, and usable items.</div>
+      <button id="btn-close-inventory" class="btn-zelda btn-primary" type="button" style="width:100%;">CLOSE</button>
+    </div>
+  </div>
+  </div>
+
+    <script src="js/save-and-state.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/assets-and-biomes.js"></script>
+  <script src="js/world-map.js"></script>
+  <script src="js/gameplay.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/menus.js"></script>
+</body>
+</html>
